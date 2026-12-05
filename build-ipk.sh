@@ -7,7 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PKG_NAME="luci-app-yukika"
-PKG_VERSION="1.9.3-1"
+PKG_VERSION="1.9.4-1"
 PKG_ARCH="all"
 OUT_DIR="${1:-$SCRIPT_DIR/dist}"
 OUT_IPK="$OUT_DIR/${PKG_NAME}_${PKG_VERSION}_${PKG_ARCH}.ipk"
@@ -50,7 +50,7 @@ Section: luci
 Architecture: ${PKG_ARCH}
 Installed-Size: ${INSTALLED_SIZE}
 Maintainer: Yukika Project
-Description: Minimal low-memory LuCI transparent proxy plugin for ImmortalWrt 24.10+ (fw4/nftables) powered by single-process sing-box 1.12 TUN mode with kernel-level CN direct bypass.
+Description: Minimal low-memory LuCI transparent proxy plugin for ImmortalWrt 24.10+ (fw4/nftables) powered by single-process sing-box 1.12 TUN mode with kernel-level GeoIP direct bypass.
 EOF
 
 cat > "$CTRL_DIR/conffiles" <<'EOF'

@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 PKG_NAME = "luci-app-yukika"
-PKG_VERSION = "1.9.3-1"
+PKG_VERSION = "1.9.4-1"
 PKG_ARCH = "all"
 
 EXEC_PATHS = {
@@ -101,7 +101,7 @@ def build_ipk(project_dir: Path, out_ipk: Path):
         f"Architecture: {PKG_ARCH}\n"
         f"Installed-Size: {installed_kb}\n"
         f"Maintainer: Yukika Project\n"
-        f"Description: Minimal low-memory LuCI transparent proxy plugin for ImmortalWrt 24.10+ (fw4/nftables) powered by single-process sing-box 1.12 TUN mode with kernel-level CN direct bypass.\n"
+        f"Description: Minimal low-memory LuCI transparent proxy plugin for ImmortalWrt 24.10+ (fw4/nftables) powered by single-process sing-box 1.12 TUN mode with kernel-level GeoIP direct bypass.\n"
     ).encode("utf-8")
 
     conffiles_txt = b"/etc/config/yukika\n"

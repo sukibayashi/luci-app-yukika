@@ -560,10 +560,10 @@ return view.extend({
 
 		const headerBox = E('div', { 'class': 'cbi-section yukika-header' }, [
 			E('div', { 'class': 'yukika-header-left' }, [
-				E('h2', { 'class': 'yukika-title' }, 'Yukika v1.9.3'),
+				E('h2', { 'class': 'yukika-title' }, 'Yukika v1.9.4'),
 				E('div', { 'class': 'yukika-subtitle' },
-					T('单进程 Sing-Box 1.12 TUN + 内核级大陆 IP 零拷贝直连（支持自定义域名分流、真连接测速与局域网 1070 代理端口）',
-					  'Single-process Sing-Box 1.12 TUN + kernel-level CN IP bypass (per-domain shunt routing, real-delay probe & LAN 1070 proxy)'))
+					T('单进程 Sing-Box 1.12 TUN + 内核级 GeoIP 零拷贝直连（支持自定义域名分流、真连接测速与局域网 1070 代理端口）',
+					  'Single-process Sing-Box 1.12 TUN + kernel-level GeoIP direct bypass (per-domain shunt routing, real-delay probe & LAN 1070 proxy)'))
 			]),
 			E('div', { 'class': 'yukika-lang-switch', 'title': T('切换界面语言', 'Switch UI Language') }, [
 				E('button', {
@@ -1491,8 +1491,8 @@ return view.extend({
 		// ================================================================
 		let sShunt = m.section(form.GridSection, 'shunt_rule',
 			T('自定义分流规则（按域名指定独立节点，可选）', 'Custom Shunt Rules (Per-Domain Node Routing)'),
-			T('仅填写在已启用规则中的网站域名/IP 会强制走指定节点（支持 EdgeTunnel / Hysteria2 / Trojan 任意协议；订阅刷新自动按节点备注与地址续接）。其余网站完全维持默认策略（大陆直连、非 CN 走主代理）。修改后请点击底部「保存并应用」生效。',
-			  'Only domains/IPs listed in enabled rules are routed to their assigned node (supports any EdgeTunnel / Hysteria2 / Trojan node; auto-rebinds on subscription refresh). All other traffic follows default CN-direct / non-CN main proxy routing. Click "Save & Apply" after editing.'));
+			T('仅填写在已启用规则中的网站域名/IP 会强制走指定节点（支持 EdgeTunnel / Hysteria2 / Trojan 任意协议；订阅刷新自动按节点备注与地址续接）。其余网站完全维持默认策略（GeoIP 直连、其余走主代理）。修改后请点击底部「保存并应用」生效。',
+			  'Only domains/IPs listed in enabled rules are routed to their assigned node (supports any EdgeTunnel / Hysteria2 / Trojan node; auto-rebinds on subscription refresh). All other traffic follows default GeoIP-direct / main proxy routing. Click "Save & Apply" after editing.'));
 		sShunt.anonymous = true;
 		sShunt.addremove = true;
 		sShunt.sortable = true;
@@ -1660,15 +1660,15 @@ return view.extend({
 		sMain.tab('dns', T('DNS 与直连保护', 'DNS & Direct Bypass'));
 
 		o = sMain.taboption('basic', form.ListValue, 'mode', T('分流模式', 'Routing Mode'),
-			T('推荐「大陆白名单」：国内 IP 在内核层直接放行走原生宽带，外网流量走当前代理节点。',
-			  'Recommended: CN Whitelist bypasses CN IPs at kernel level via native WAN and proxies overseas traffic.'));
-		o.value('cn_whitelist', T('大陆白名单（推荐：国内直连 + 海外全代理）', 'CN Whitelist (Recommended: CN Direct + Global Proxy)'));
-		o.value('gfwlist', T('GFW 名单模式（仅 GFW 域名走代理，其余直连）', 'GFWList Mode (Proxy GFW domains only)'));
+			T('推荐「GeoIP 白名单」：直连网段 IP 在内核层直接放行走原生宽带，其余流量走当前代理节点。',
+			  'Recommended: GeoIP Whitelist bypasses direct subnets at kernel level via native WAN and proxies remaining traffic.'));
+		o.value('cn_whitelist', T('GeoIP 白名单（推荐：本地直连 + 远端代理）', 'GeoIP Whitelist (Recommended: Local Direct + Remote Proxy)'));
+		o.value('gfwlist', T('规则名单模式（仅匹配名单走代理，其余直连）', 'Rule-List Mode (Proxy listed domains only)'));
 		o.default = 'cn_whitelist';
 
-		o = sMain.taboption('basic', form.ListValue, 'udp_mode', T('海外 UDP 流量策略', 'Overseas UDP Policy'),
-			T('推荐「宽带直连」：海外 TCP 与 DNS 走代理，Discord 语音等非 53/443 UDP 走宽带直连；如节点支持全 UDP 转发可切为「走代理节点」。',
-			  'Recommended: Direct WAN sends overseas TCP & DNS through proxy while keeping voice/STUN UDP direct (rejects overseas QUIC UDP/443 for instant TCP fallback).'));
+		o = sMain.taboption('basic', form.ListValue, 'udp_mode', T('远端 UDP 流量策略', 'Remote UDP Policy'),
+			T('推荐「宽带直连」：远端 TCP 与 DNS 走代理，实时语音等非 53/443 UDP 走宽带直连；如节点支持全 UDP 转发可切为「走代理节点」。',
+			  'Recommended: Direct WAN sends remote TCP & DNS through proxy while keeping voice/STUN UDP direct (rejects remote QUIC UDP/443 for instant TCP fallback).'));
 		o.value('direct', T('宽带直连（推荐：语音直连 + 兼容无 UDP 节点）', 'Direct WAN (Recommended: Voice UDP direct + QUIC fallback)'));
 		o.value('proxy', T('走代理节点（需节点服务端开放出站 UDP）', 'Via Proxy (Requires server outbound UDP)'));
 		o.default = 'direct';
@@ -1713,8 +1713,8 @@ return view.extend({
 		o.default = 'warn';
 
 		o = sMain.taboption('dns', form.Flag, 'game_direct_boost', T('启用自定义直连域名 / IP 规则', 'Enable Custom Direct Domain / IP Lists'),
-			T('开启后自动应用下方「自定义直连 / 代理名单」中的全部直连域名（含国服游戏、Steam/Epic、常见国内直连站点等）与国内公共 DNS IP。',
-			  'Applies the custom direct domain & IP bypass lists configured below (CN gaming, Steam/Epic CDNs, public CN DNS).'));
+			T('开启后自动应用下方「自定义直连 / 代理名单」中的全部直连域名（含低延迟在线游戏、Steam/Epic、常见直连站点等）与常用公共 DNS IP。',
+			  'Applies the custom direct domain & IP bypass lists configured below (low-latency gaming, Steam/Epic CDNs, public local DNS).'));
 		o.default = '1';
 
 		o = sMain.taboption('dns', form.Flag, 'take_over_dnsmasq', T('自动接管 dnsmasq 上游 DNS', 'Auto-Redirect dnsmasq Upstream DNS'),
@@ -1722,22 +1722,22 @@ return view.extend({
 			  'Writes a temporary conf-dir drop-in on start and removes it cleanly on stop without touching /etc/config/dhcp.'));
 		o.default = '1';
 
-		o = sMain.taboption('dns', form.Value, 'local_dns', T('国内直连 DNS', 'Direct Local DNS'),
+		o = sMain.taboption('dns', form.Value, 'local_dns', T('本地直连 DNS', 'Direct Local DNS'),
 			T('严禁填 127.0.0.1 避免回环，推荐 223.5.5.5 或 119.29.29.29。', 'Never use 127.0.0.1 (avoids loop). Recommended: 223.5.5.5 or 119.29.29.29.'));
 		o.default = '223.5.5.5';
 
-		o = sMain.taboption('dns', form.ListValue, 'remote_dns_type', T('海外 DNS 协议类型', 'Remote DNS Protocol'),
+		o = sMain.taboption('dns', form.ListValue, 'remote_dns_type', T('远端 DNS 协议类型', 'Remote DNS Protocol'),
 			T('推荐「TCP DNS 经代理」：流量已走在加密代理隧道中，改用 TCP/53 可彻底避免 DoH HTTP/2 长连接假死导致的网络卡顿。',
 			  'Recommended: TCP DNS via Proxy. Already encrypted inside the proxy tunnel, avoiding HTTP/2 DoH long-connection stalls.'));
 		o.value('tcp', T('TCP DNS 经代理（推荐：防 DoH 假死，最快最稳）', 'TCP DNS via Proxy (Recommended: fast & stall-free)'));
 		o.value('https', T('DoH HTTPS 经代理（兼容传统配置）', 'DoH HTTPS via Proxy (Legacy)'));
 		o.default = 'tcp';
 
-		o = sMain.taboption('dns', form.Value, 'remote_dns_server', T('海外 DNS 服务器', 'Remote DNS Server'),
+		o = sMain.taboption('dns', form.Value, 'remote_dns_server', T('远端 DNS 服务器', 'Remote DNS Server'),
 			T('默认 1.1.1.1（也可选 8.8.8.8）。', 'Default 1.1.1.1 (or 8.8.8.8).'));
 		o.default = '1.1.1.1';
 
-		o = sMain.taboption('dns', form.Value, 'remote_dns_path', T('海外 DoH 路径', 'Remote DoH Path'));
+		o = sMain.taboption('dns', form.Value, 'remote_dns_path', T('远端 DoH 路径', 'Remote DoH Path'));
 		o.default = '/dns-query';
 		o.depends('remote_dns_type', 'https');
 
@@ -1851,14 +1851,14 @@ return view.extend({
 		});
 
 		o = sRules.taboption('custom', form.TextValue, 'custom_direct_domains', T('自定义强制直连域名', 'Custom Direct Domains'),
-			T('每行一个域名后缀（已预置国服游戏、Steam/Epic CDN、.cn、Apple/Microsoft、国内 DoH/DoT，可直接增删修改）。',
-			  'One domain suffix per line (pre-populated with CN gaming, Steam/Epic CDNs, .cn, Apple/Microsoft & CN DoH/DoT).'));
+			T('每行一个域名后缀（已预置在线游戏、Steam/Epic CDN、Apple/Microsoft、常用本地 DoH/DoT 等，可直接增删修改）。',
+			  'One domain suffix per line (pre-populated with online gaming, Steam/Epic CDNs, Apple/Microsoft & local DoH/DoT).'));
 		o.rows = 10;
 		o.placeholder = 'cn\nqq.com\nbilibili.com';
 
 		o = sRules.taboption('custom', form.TextValue, 'custom_direct_ips', T('自定义强制直连 IP / CIDR', 'Custom Direct IPs / CIDRs'),
-			T('每行一个 IP 或网段（已预置 10 个国内公共 DNS IP，可直接增删修改）。',
-			  'One IP or CIDR per line (pre-populated with 10 public CN DNS IPs).'));
+			T('每行一个 IP 或网段（已预置 10 个常用公共 DNS IP，可直接增删修改）。',
+			  'One IP or CIDR per line (pre-populated with 10 public local DNS IPs).'));
 		o.rows = 7;
 		o.placeholder = '114.114.114.114\n223.5.5.5';
 

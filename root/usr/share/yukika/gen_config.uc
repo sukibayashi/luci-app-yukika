@@ -522,7 +522,7 @@ if (!auto_redirect) {
 	tun_inbound.route_exclude_address = PRIVATE_EXCLUDE_CIDRS;
 }
 
-// Kernel-level zero-copy bypass for all China IPs (0ms overhead & FullCone NAT for CN games)
+// Kernel-level zero-copy bypass for direct GeoIP subnets (0ms overhead & FullCone NAT)
 if (has_geoip_cn) {
 	tun_inbound.route_exclude_address_set = ['geoip-cn'];
 }
