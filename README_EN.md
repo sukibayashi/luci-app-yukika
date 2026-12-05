@@ -1,0 +1,88 @@
+# Yukika (`luci-app-yukika`)
+
+[简体中文](./README.md) | **English**
+
+[![Version](https://img.shields.io/badge/version-v1.9.2-5e72e4.svg)](https://github.com/sukibayashi/luci-app-yukika/releases)
+[![OpenWrt](https://img.shields.io/badge/ImmortalWrt%20%2F%20OpenWrt-24.10%2B-00b5e2.svg)](https://immortalwrt.org/)
+[![Sing-Box](https://img.shields.io/badge/sing--box-1.12%2B-6f42c1.svg)](https://sing-box.sagernet.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-28a745.svg)](./LICENSE)
+
+**Yukika** is an ultra-minimal, low-memory, single-process **`sing-box 1.12` TUN transparent proxy LuCI app** designed for **ImmortalWrt / OpenWrt 24.10+** (`firewall4 / nftables`) and lightweight ARM64/x86 routers (e.g., NanoPi R2S).
+
+> No `luci-compat`, zero background polling daemons, no bloated `.dat` files — clean, fast, and ready out of the box.
+
+---
+
+## Key Features
+
+- **Single-Process `sing-box 1.12` TUN + Kernel-Level CN IP Bypass**
+  - Uses native binary `.srs` rule sets with `route_exclude_address_set: ["geoip-cn"]`, keeping domestic traffic on native WAN with 0ms forwarding overhead and FullCone NAT compatibility.
+- **Multi-Protocol Hot-Switching & Real-Connection Delay Testing**
+  - Supports `hysteria2://`, `hy2://`, `vless://` (including EdgeTunnel WS `?ed=2048` and Reality), `trojan://`, batch link paste, Base64 auto-decode, and EdgeTunnel adaptive subscriptions.
+  - On-demand v2rayN-style real-connection latency probing spawns an isolated temporary `sing-box` bound directly to WAN, caches results in `/tmp`, supports one-click sorting by delay and batch deletion, and exits immediately with zero resident overhead.
+- **Custom Per-Domain Shunt Rules**
+  - Force specific domains or IP/CIDR targets through any individual node (regardless of protocol), Main Proxy, Direct WAN, or Reject.
+  - On-demand outbound loading: only the active main node and nodes referenced by enabled shunt rules are injected into `sing-box`. Node dropdowns automatically sort by measured latency with `IP:port` labels, and subscription refreshes auto-rebind referenced nodes cleanly.
+- **Stability & Anti-Lag Tuning (`v1.9.2`)**
+  - Defaults remote DNS to `TCP DNS over Proxy` (`1.1.1.1:53`) to eliminate HTTP/2 DoH-over-tunnel stalls and `dnsmasq` worker exhaustion.
+  - `edns-packet-max=1232`, sniff-verified `protocol: dns` UDP/53 hijacking (protects binary TCP protocols and ignores malformed UDP/53 packets), `udp_timeout=60s`, `tun_mtu=1500`, and `GOMEMLIMIT=64MiB / GOGC=50`.
+  - Configurable overseas UDP policy (defaults to Direct WAN + overseas QUIC UDP/443 reject for seamless voice/STUN and instant browser TCP fallback) plus a shared LAN mixed SOCKS5/HTTP port (`1070`).
+- **Built-In Bilingual UI (`中文 | EN`)**
+  - Instant Chinese / English toggle right in the top header bar — no separate `luci-i18n` package required.
+- **Run-Once Rule Update Engine**
+  - Standalone `/usr/bin/yukika-update.sh` with concurrency lock, smart jsDelivr CDN / GitHub raw ordering, and weekly Cron sync (default: Tuesday `07:00`).
+
+---
+
+## Requirements
+
+- Firmware: **ImmortalWrt 24.10+** or **OpenWrt 24.10+** (`firewall4` / `nftables`)
+- Packages: `luci-base`, `sing-box` (`>= 1.12.0`), `kmod-tun`, `curl`, `ca-bundle`, `ucode`, `ucode-mod-uci`
+
+---
+
+## Installation
+
+### Option 1: Install Pre-Built `.ipk` from Releases (Recommended)
+
+1. Download the latest `luci-app-yukika_<version>_all.ipk` from [**Releases**](https://github.com/sukibayashi/luci-app-yukika/releases).
+2. Upload it to `/tmp` on your router and run via SSH:
+
+```sh
+opkg update
+opkg install sing-box kmod-tun curl ca-bundle ucode ucode-mod-uci
+opkg install /tmp/luci-app-yukika_*_all.ipk
+```
+
+3. Refresh LuCI and open **Services → Yukika**.
+
+### Option 2: Zero-SDK Local `.ipk` Packaging
+
+Package a standard OpenWrt `.ipk` in 1 second on Windows, Linux, or macOS without needing the full OpenWrt SDK:
+
+```bash
+# Cross-platform (Windows / Linux / macOS, requires Python 3)
+python3 build-ipk.py
+
+# Linux / WSL
+bash build-ipk.sh
+```
+
+The package will be written to `dist/luci-app-yukika_<version>_all.ipk`.
+
+---
+
+## Uninstall
+
+```sh
+opkg remove luci-app-yukika
+```
+
+Stopping or uninstalling cleanly tears down the TUN interface, `nftables` / `ip rule` entries, and the temporary `dnsmasq` drop-in file without modifying `/etc/config/dhcp`.
+
+---
+
+## Disclaimer & License
+
+- Intended for educational, research, and lawful network administration purposes only.
+- Released under the [MIT License](./LICENSE).

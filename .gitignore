@@ -1,0 +1,10 @@
+# Build outputs (uploaded to GitHub Releases separately)
+dist/
+*.ipk
+
+# Editor / OS artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+__pycache__/
