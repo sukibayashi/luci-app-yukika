@@ -23,9 +23,9 @@
 - **自定义按域名分流规则（独立节点指定）**
   - 可将指定网站域名或 IP/CIDR 强制路由到任意已导入节点（不限协议）、主代理、宽带直连或拦截。
   - 按需加载：仅主节点与已启用分流规则实际引用的节点会写入配置；下拉框按真连接延迟自动排序并展示 `IP:端口`；订阅刷新自动按备注与地址无缝续接。
-- **稳定性与防卡顿深度调优 (`v1.9.2`)**
+- **稳定性与防卡顿深度调优 (`v1.9.3`)**
   - 默认海外 DNS 采用 `TCP DNS over Proxy`（`1.1.1.1:53`），避免隧道内套 DoH HTTP/2 长连接假死导致 `dnsmasq` 积压。
-  - `edns-packet-max=1232`、`protocol: dns` 精准 UDP/53 劫持（防非 DNS 杂包与金融二进制 TCP 流误判）、`udp_timeout=60s`、`tun_mtu=1500`、`GOMEMLIMIT=64MiB / GOGC=50`，彻底告别 GC 抖动。
+  - 精准 `protocol: dns` + `port: 53`（UDP/TCP）劫持并自动重启 `dnsmasq` 应用 `conf-dir`，彻底斩断 `sing-box ↔ dnsmasq` 回环并保护非 53 端口二进制协议；搭配 `udp_timeout=60s`、`tun_mtu=1500`、`GOMEMLIMIT=64MiB / GOGC=50`，彻底告别 GC 抖动。
   - 支持海外 UDP 策略切换（默认宽带直连 + 拒绝海外 QUIC UDP/443，保障 Discord 语音直连与浏览器瞬切 TCP）及局域网共享 `1070` SOCKS5/HTTP 混合端口。
 - **内置中 / 英一键切换**
   - 界面右上角提供 `中文 | EN` 胶囊按钮，无需额外安装 `luci-i18n` 语言包。

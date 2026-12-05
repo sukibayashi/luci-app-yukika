@@ -23,9 +23,9 @@
 - **Custom Per-Domain Shunt Rules**
   - Force specific domains or IP/CIDR targets through any individual node (regardless of protocol), Main Proxy, Direct WAN, or Reject.
   - On-demand outbound loading: only the active main node and nodes referenced by enabled shunt rules are injected into `sing-box`. Node dropdowns automatically sort by measured latency with `IP:port` labels, and subscription refreshes auto-rebind referenced nodes cleanly.
-- **Stability & Anti-Lag Tuning (`v1.9.2`)**
+- **Stability & Anti-Lag Tuning (`v1.9.3`)**
   - Defaults remote DNS to `TCP DNS over Proxy` (`1.1.1.1:53`) to eliminate HTTP/2 DoH-over-tunnel stalls and `dnsmasq` worker exhaustion.
-  - `edns-packet-max=1232`, sniff-verified `protocol: dns` UDP/53 hijacking (protects binary TCP protocols and ignores malformed UDP/53 packets), `udp_timeout=60s`, `tun_mtu=1500`, and `GOMEMLIMIT=64MiB / GOGC=50`.
+  - Sniff-verified `protocol: dns` + `port: 53` (UDP/TCP) hijacking with clean `dnsmasq restart` drop-in reload — eliminates `sing-box ↔ dnsmasq` TCP/53 feedback loops while protecting non-53 binary TCP protocols; paired with `udp_timeout=60s`, `tun_mtu=1500`, and `GOMEMLIMIT=64MiB / GOGC=50`.
   - Configurable overseas UDP policy (defaults to Direct WAN + overseas QUIC UDP/443 reject for seamless voice/STUN and instant browser TCP fallback) plus a shared LAN mixed SOCKS5/HTTP port (`1070`).
 - **Built-In Bilingual UI (`中文 | EN`)**
   - Instant Chinese / English toggle right in the top header bar — no separate `luci-i18n` package required.

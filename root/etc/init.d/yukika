@@ -126,7 +126,6 @@ apply_dnsmasq() {
 # Managed automatically by luci-app-yukika (removed on stop/pause)
 no-resolv
 server=127.0.0.1#${dns_port}
-edns-packet-max=1232
 EOF
 		/etc/init.d/dnsmasq restart >/dev/null 2>&1
 		log_msg info "dnsmasq redirected to 127.0.0.1#${dns_port} via ${conf_file}"
