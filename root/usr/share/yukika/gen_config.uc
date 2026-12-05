@@ -528,12 +528,12 @@ if (has_geoip_cn) {
 }
 
 // Build Route rules & rule_set (sing-box 1.12 native action schema)
-// NOTE: Hijack dns-in directly, then sniff, then hijack ONLY verified UDP/53 DNS packets
-// (prevents non-DNS UDP/53 bad-rdata storms and protects binary TCP protocols)
+// NOTE: Hijack dns-in directly, then sniff, then hijack verified port-53 DNS (both UDP & TCP)
+// (prevents sing-box<->dnsmasq TCP/53 feedback loops, blocks non-DNS bad-rdata spam, and never touches non-53 binary TCP protocols)
 let route_rules = [
 	{ inbound: 'dns-in', action: 'hijack-dns' },
 	{ action: 'sniff' },
-	{ protocol: 'dns', network: 'udp', port: 53, action: 'hijack-dns' }
+	{ protocol: 'dns', port: 53, action: 'hijack-dns' }
 ];
 
 if (mixed_port > 0) {
