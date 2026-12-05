@@ -15,18 +15,18 @@
 
 ## 核心特性
 
-- **单进程 `sing-box 1.12` TUN + 内核级大陆 IP 零拷贝直连**
-  - 利用原生二进制 `.srs` 规则集与 `route_exclude_address_set: ["geoip-cn"]`，大陆 IP 流量在内核层直接走本地宽带（0ms 转发开销，完美兼容国服游戏与 FullCone NAT）。
+- **单进程 `sing-box 1.12` TUN + 内核级 GeoIP 零拷贝直连**
+  - 利用原生二进制 `.srs` 规则集与 `route_exclude_address_set`，直连网段流量在内核层直接走本地宽带（0ms 转发开销，完美兼容低延迟在线游戏与 FullCone NAT）。
 - **多协议多节点热切换 & 真连接延迟测速**
   - 支持 `hysteria2://`、`hy2://`、`vless://`（含 EdgeTunnel WS `?ed=2048` 与 Reality）、`trojan://` 单条/批量链接导入、Base64 自动解码与 EdgeTunnel 自适应订阅。
-  - 按需启动临时 `sing-box` 并行测试 v2rayN 风格真连接延迟，支持点击表头按延迟升序/降序排列与多选批量删除，测速完毕立即退出，零常驻开销。
+  - 按需启动临时 `sing-box` 并行测试真连接延迟，支持点击表头按延迟升序/降序排列与多选批量删除，测速完毕立即退出，零常驻开销。
 - **自定义按域名分流规则（独立节点指定）**
   - 可将指定网站域名或 IP/CIDR 强制路由到任意已导入节点（不限协议）、主代理、宽带直连或拦截。
   - 按需加载：仅主节点与已启用分流规则实际引用的节点会写入配置；下拉框按真连接延迟自动排序并展示 `IP:端口`；订阅刷新自动按备注与地址无缝续接。
 - **稳定性与防卡顿深度调优 (`v1.9.3`)**
-  - 默认海外 DNS 采用 `TCP DNS over Proxy`（`1.1.1.1:53`），避免隧道内套 DoH HTTP/2 长连接假死导致 `dnsmasq` 积压。
+  - 默认远端 DNS 采用 `TCP DNS over Proxy`（`1.1.1.1:53`），避免隧道内套 DoH HTTP/2 长连接假死导致 `dnsmasq` 积压。
   - 精准 `protocol: dns` + `port: 53`（UDP/TCP）劫持并自动重启 `dnsmasq` 应用 `conf-dir`，彻底斩断 `sing-box ↔ dnsmasq` 回环并保护非 53 端口二进制协议；搭配 `udp_timeout=60s`、`tun_mtu=1500`、`GOMEMLIMIT=64MiB / GOGC=50`，彻底告别 GC 抖动。
-  - 支持海外 UDP 策略切换（默认宽带直连 + 拒绝海外 QUIC UDP/443，保障 Discord 语音直连与浏览器瞬切 TCP）及局域网共享 `1070` SOCKS5/HTTP 混合端口。
+  - 支持远端 UDP 策略切换（默认宽带直连 + 拒绝远端 QUIC UDP/443，保障实时语音直连与浏览器瞬切 TCP）及局域网共享 `1070` SOCKS5/HTTP 混合端口。
 - **内置中 / 英一键切换**
   - 界面右上角提供 `中文 | EN` 胶囊按钮，无需额外安装 `luci-i18n` 语言包。
 - **纯原生现代 LuCI JS View + 自动化规则引擎**

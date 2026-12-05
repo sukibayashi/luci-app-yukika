@@ -15,18 +15,18 @@
 
 ## Key Features
 
-- **Single-Process `sing-box 1.12` TUN + Kernel-Level CN IP Bypass**
-  - Uses native binary `.srs` rule sets with `route_exclude_address_set: ["geoip-cn"]`, keeping domestic traffic on native WAN with 0ms forwarding overhead and FullCone NAT compatibility.
+- **Single-Process `sing-box 1.12` TUN + Kernel-Level GeoIP Direct Bypass**
+  - Uses native binary `.srs` rule sets with `route_exclude_address_set`, keeping direct-routed subnets on native WAN with 0ms forwarding overhead and FullCone NAT compatibility for low-latency gaming.
 - **Multi-Protocol Hot-Switching & Real-Connection Delay Testing**
   - Supports `hysteria2://`, `hy2://`, `vless://` (including EdgeTunnel WS `?ed=2048` and Reality), `trojan://`, batch link paste, Base64 auto-decode, and EdgeTunnel adaptive subscriptions.
-  - On-demand v2rayN-style real-connection latency probing spawns an isolated temporary `sing-box` bound directly to WAN, caches results in `/tmp`, supports one-click sorting by delay and batch deletion, and exits immediately with zero resident overhead.
+  - On-demand real-connection latency probing spawns an isolated temporary `sing-box` bound directly to WAN, caches results in `/tmp`, supports one-click sorting by delay and batch deletion, and exits immediately with zero resident overhead.
 - **Custom Per-Domain Shunt Rules**
   - Force specific domains or IP/CIDR targets through any individual node (regardless of protocol), Main Proxy, Direct WAN, or Reject.
   - On-demand outbound loading: only the active main node and nodes referenced by enabled shunt rules are injected into `sing-box`. Node dropdowns automatically sort by measured latency with `IP:port` labels, and subscription refreshes auto-rebind referenced nodes cleanly.
 - **Stability & Anti-Lag Tuning (`v1.9.3`)**
   - Defaults remote DNS to `TCP DNS over Proxy` (`1.1.1.1:53`) to eliminate HTTP/2 DoH-over-tunnel stalls and `dnsmasq` worker exhaustion.
   - Sniff-verified `protocol: dns` + `port: 53` (UDP/TCP) hijacking with clean `dnsmasq restart` drop-in reload — eliminates `sing-box ↔ dnsmasq` TCP/53 feedback loops while protecting non-53 binary TCP protocols; paired with `udp_timeout=60s`, `tun_mtu=1500`, and `GOMEMLIMIT=64MiB / GOGC=50`.
-  - Configurable overseas UDP policy (defaults to Direct WAN + overseas QUIC UDP/443 reject for seamless voice/STUN and instant browser TCP fallback) plus a shared LAN mixed SOCKS5/HTTP port (`1070`).
+  - Configurable remote UDP policy (defaults to Direct WAN + remote QUIC UDP/443 reject for seamless voice/STUN and instant browser TCP fallback) plus a shared LAN mixed SOCKS5/HTTP port (`1070`).
 - **Built-In Bilingual UI (`中文 | EN`)**
   - Instant Chinese / English toggle right in the top header bar — no separate `luci-i18n` package required.
 - **Run-Once Rule Update Engine**
