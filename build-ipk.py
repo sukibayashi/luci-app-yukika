@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 PKG_NAME = "luci-app-yukika"
-PKG_VERSION = "1.9.4-1"
+PKG_VERSION = "1.9.5-1"
 PKG_ARCH = "all"
 
 EXEC_PATHS = {

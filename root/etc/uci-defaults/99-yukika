@@ -79,6 +79,14 @@ bilibili.com
 hdslb.com
 steamcontent.com
 steamchina.com
+steamserver.net
+cm.steampowered.com
+steampipe.akamaized.net
+steamstatic.com
+steamcdn-a.akamaihd.net
+xz.pphimalayanrt.com
+steamcontent.tnkjmec.com
+st.dl.steampowered.com
 dl.steam.clngaa.com
 dl.steam.ksyna.com
 st.dl.bscstorage.net
@@ -97,6 +105,10 @@ dns.alidns.com
 doh.pub
 dot.pub'
 fi
+
+for dom in steamserver.net cm.steampowered.com steampipe.akamaized.net steamstatic.com steamcdn-a.akamaihd.net xz.pphimalayanrt.com steamcontent.tnkjmec.com st.dl.steampowered.com; do
+	append_uci_line yukika.rules.custom_direct_domains "$dom"
+done
 
 append_uci_line yukika.rules.custom_proxy_domains "googleapis.cn"
 
