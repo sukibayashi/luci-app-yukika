@@ -158,8 +158,8 @@ function parse_node_uri(line) {
 			port: '' + p.port,
 			password: pwd,
 			sni: sni,
-			up_mbps: up || '50',
-			down_mbps: down || '200',
+			up_mbps: up || '0',
+			down_mbps: down || '0',
 			insecure: insecure,
 			obfs_password: obfs_pwd
 		};

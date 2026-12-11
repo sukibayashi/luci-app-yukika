@@ -2,7 +2,7 @@
 
 **简体中文** | [English](./README_EN.md)
 
-[![Version](https://img.shields.io/badge/version-v1.9.5-5e72e4.svg)](https://github.com/sukibayashi/luci-app-yukika/releases)
+[![Version](https://img.shields.io/badge/version-v1.9.6-5e72e4.svg)](https://github.com/sukibayashi/luci-app-yukika/releases)
 [![OpenWrt](https://img.shields.io/badge/ImmortalWrt%20%2F%20OpenWrt-24.10%2B-00b5e2.svg)](https://immortalwrt.org/)
 [![Sing-Box](https://img.shields.io/badge/sing--box-1.12%2B-6f42c1.svg)](https://sing-box.sagernet.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-28a745.svg)](./LICENSE)
