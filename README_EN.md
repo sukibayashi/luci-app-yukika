@@ -2,7 +2,7 @@
 
 [简体中文](./README.md) | **English**
 
-[![Version](https://img.shields.io/badge/version-v1.9.6-5e72e4.svg)](https://github.com/sukibayashi/luci-app-yukika/releases)
+[![Version](https://img.shields.io/badge/version-v1.9.7-5e72e4.svg)](https://github.com/sukibayashi/luci-app-yukika/releases)
 [![OpenWrt](https://img.shields.io/badge/ImmortalWrt%20%2F%20OpenWrt-24.10%2B-00b5e2.svg)](https://immortalwrt.org/)
 [![Sing-Box](https://img.shields.io/badge/sing--box-1.12%2B-6f42c1.svg)](https://sing-box.sagernet.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-28a745.svg)](./LICENSE)
@@ -23,9 +23,9 @@
 - **Custom Per-Domain Shunt Rules**
   - Force specific domains or IP/CIDR targets through any individual node (regardless of protocol), Main Proxy, Direct WAN, or Reject.
   - On-demand outbound loading: only the active main node and nodes referenced by enabled shunt rules are injected into `sing-box`. Node dropdowns automatically sort by measured latency with `IP:port` labels, and subscription refreshes auto-rebind referenced nodes cleanly.
-- **Stability & Anti-Lag Tuning (`v1.9.6`)**
-  - **Hysteria2 BBR by Default**: Both URI-imported and manually created Hysteria2 nodes default to `0 / 0 Mbps` (BBR adaptive congestion control), preventing UDP QoS throttling triggered by fixed-rate Brutal mode on lossy paths.
-  - **Full-Speed Game Download Direct Bypass**: Pre-populated with verified Steam / Epic download dispatch and CDN domains so game downloads saturate native WAN bandwidth while keeping Store & Community accessible.
+- **Stability & Anti-Lag Tuning (`v1.9.7`)**
+  - **Hysteria2 Balanced Sweet-Spot Default (`15 / 50 Mbps`)**: Both URI-imported and manually created Hysteria2 nodes default to gentle `15 / 50 Mbps` pacing (with `0 / 0` pure BBR supported), delivering snappy short-video/streaming startup while avoiding aggressive UDP QoS throttling.
+  - **Full-Speed Game Downloads & Accelerator / Anti-Cheat Compatibility**: Pre-populated with verified Steam / Epic download CDN domains plus Leigod Accelerator (`leigod.com` / `nn.com`), EA / Respawn (Apex Legends), and Easy Anti-Cheat (`epicgames.dev` / `easyanticheat.net` / `eac-cdn.com`) direct bypass rules — preventing proxy/accelerator IP split conflicts without pausing Yukika.
   - Defaults remote DNS to `TCP DNS over Proxy` (`1.1.1.1:53`) to eliminate HTTP/2 DoH-over-tunnel stalls and `dnsmasq` worker exhaustion.
   - Sniff-verified `protocol: dns` + `port: 53` (UDP/TCP) hijacking with clean `dnsmasq restart` drop-in reload — eliminates `sing-box ↔ dnsmasq` TCP/53 feedback loops while protecting non-53 binary TCP protocols; paired with `udp_timeout=60s`, `tun_mtu=1500`, and `GOMEMLIMIT=64MiB / GOGC=50`.
   - Configurable remote UDP policy (defaults to Direct WAN + remote QUIC UDP/443 reject for seamless voice/STUN and instant browser TCP fallback) plus a shared LAN mixed SOCKS5/HTTP port (`1070`).

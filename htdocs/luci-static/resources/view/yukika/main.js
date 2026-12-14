@@ -560,7 +560,7 @@ return view.extend({
 
 		const headerBox = E('div', { 'class': 'cbi-section yukika-header' }, [
 			E('div', { 'class': 'yukika-header-left' }, [
-				E('h2', { 'class': 'yukika-title' }, 'Yukika v1.9.6'),
+				E('h2', { 'class': 'yukika-title' }, 'Yukika v1.9.7'),
 				E('div', { 'class': 'yukika-subtitle' },
 					T('单进程 Sing-Box 1.12 TUN + 内核级 GeoIP 零拷贝直连（支持自定义域名分流、真连接测速与局域网 1070 代理端口）',
 					  'Single-process Sing-Box 1.12 TUN + kernel-level GeoIP direct bypass (per-domain shunt routing, real-delay probe & LAN 1070 proxy)'))
@@ -1468,17 +1468,17 @@ return view.extend({
 		o.depends({ protocol: 'vless', security: 'reality' });
 
 		o = sNodes.option(form.Value, 'up_mbps', T('上行带宽 (Mbps)', 'Upload (Mbps)'),
-			T('填 0 使用 BBR 自适应拥塞控制（推荐丢包线路使用）。', 'Set 0 to use BBR (recommended on lossy links).'));
+			T('推荐温和值 15（兼顾短视频/流媒体首包与防 UDP 限速；填 0 使用纯 BBR）。', 'Recommended gentle value 15 (fast streaming start without UDP QoS; set 0 for pure BBR).'));
 		o.modalonly = true;
 		o.datatype = 'uinteger';
-		o.default = '0';
+		o.default = '15';
 		o.depends('protocol', 'hysteria2');
 
 		o = sNodes.option(form.Value, 'down_mbps', T('下行带宽 (Mbps)', 'Download (Mbps)'),
-			T('填 0 使用 BBR 自适应拥塞控制。', 'Set 0 to use BBR.'));
+			T('推荐温和值 50（避免填过高如 200 触发 UDP QoS 限速；填 0 使用纯 BBR）。', 'Recommended gentle value 50 (avoids aggressive UDP QoS throttling; set 0 for pure BBR).'));
 		o.modalonly = true;
 		o.datatype = 'uinteger';
-		o.default = '0';
+		o.default = '50';
 		o.depends('protocol', 'hysteria2');
 
 		o = sNodes.option(form.Value, 'obfs_password', T('Salamander 混淆密码（可选）', 'Salamander Obfs Password (Optional)'));

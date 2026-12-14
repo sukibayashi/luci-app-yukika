@@ -16,8 +16,8 @@ if [ "$(uci -q get yukika.node)" = "hysteria2" ]; then
 		uci set "yukika.${sid}.port=$(uci -q get yukika.node.port || echo 443)"
 		uci set "yukika.${sid}.password=${old_pwd}"
 		uci set "yukika.${sid}.sni=$(uci -q get yukika.node.sni)"
-		uci set "yukika.${sid}.up_mbps=$(uci -q get yukika.node.up_mbps || echo 0)"
-		uci set "yukika.${sid}.down_mbps=$(uci -q get yukika.node.down_mbps || echo 0)"
+		uci set "yukika.${sid}.up_mbps=$(uci -q get yukika.node.up_mbps || echo 15)"
+		uci set "yukika.${sid}.down_mbps=$(uci -q get yukika.node.down_mbps || echo 50)"
 		uci set "yukika.${sid}.insecure=$(uci -q get yukika.node.insecure || echo 0)"
 		uci set "yukika.${sid}.obfs_password=$(uci -q get yukika.node.obfs_password)"
 		uci set "yukika.main.active_node=${sid}"
@@ -94,7 +94,15 @@ st.dl.eccdnx.com
 st.dl.pinyuncloud.com
 cdn.mileweb.cs.steampowered.com.8686c.com
 epicgames.com
+epicgames.dev
+easyanticheat.net
+eac-cdn.com
 epicgames-download1-1251447533.file.myqcloud.com
+ea.com
+respawn.com
+origin.com
+leigod.com
+nn.com
 eastmoney.com
 live2d.com
 apple.com
@@ -106,7 +114,7 @@ doh.pub
 dot.pub'
 fi
 
-for dom in steamserver.net cm.steampowered.com steampipe.akamaized.net steamstatic.com steamcdn-a.akamaihd.net xz.pphimalayanrt.com steamcontent.tnkjmec.com st.dl.steampowered.com; do
+for dom in steamserver.net cm.steampowered.com steampipe.akamaized.net steamstatic.com steamcdn-a.akamaihd.net xz.pphimalayanrt.com steamcontent.tnkjmec.com st.dl.steampowered.com leigod.com nn.com ea.com respawn.com origin.com epicgames.dev easyanticheat.net eac-cdn.com; do
 	append_uci_line yukika.rules.custom_direct_domains "$dom"
 done
 
