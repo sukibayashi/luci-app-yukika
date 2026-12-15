@@ -164,8 +164,9 @@ EOF
 				/etc/init.d/yukika enable >/dev/null 2>&1
 				out=$(/etc/init.d/yukika restart 2>&1)
 
-				sleep 2
+				sleep 1
 				pid=$(get_yukika_pid)
+				[ -z "$pid" ] && { sleep 1; pid=$(get_yukika_pid); }
 				if [ -n "$pid" ]; then
 					json_add_boolean "ok" 1
 					json_add_string "pid" "$pid"
@@ -186,10 +187,10 @@ EOF
 				/etc/init.d/yukika stop >/dev/null 2>&1
 				# Ensure process is 100% gone before returning to UI
 				i=0
-				while [ "$i" -lt 15 ]; do
+				while [ "$i" -lt 3 ]; do
 					pid=$(get_yukika_pid)
 					[ -z "$pid" ] && break
-					usleep 200000 2>/dev/null || sleep 1
+					sleep 1
 					i=$((i + 1))
 				done
 				pid=$(get_yukika_pid)
@@ -208,13 +209,15 @@ EOF
 					json_dump
 					exit 0
 				fi
-				out=$(/etc/init.d/yukika restart 2>&1)
-				sleep 2
+				out=$(YUKIKA_KEEP_DNSMASQ=1 /etc/init.d/yukika restart 2>&1)
+				sleep 1
 				pid=$(get_yukika_pid)
+				[ -z "$pid" ] && { sleep 1; pid=$(get_yukika_pid); }
 				if [ -n "$pid" ]; then
 					json_add_boolean "ok" 1
 					json_add_string "pid" "$pid"
 				else
+					/etc/init.d/yukika stop >/dev/null 2>&1
 					err_msg=$(logread -e yukika | tail -n 3 | tr '\n' ' ')
 					json_add_boolean "ok" 0
 					json_add_string "error" "重启失败：${err_msg:-$out}"
@@ -248,14 +251,16 @@ EOF
 				uci commit yukika
 
 				if [ "$(uci -q get yukika.main.enabled)" = "1" ]; then
-					out=$(/etc/init.d/yukika restart 2>&1)
-					sleep 2
+					out=$(YUKIKA_KEEP_DNSMASQ=1 /etc/init.d/yukika restart 2>&1)
+					sleep 1
 					pid=$(get_yukika_pid)
+					[ -z "$pid" ] && { sleep 1; pid=$(get_yukika_pid); }
 					if [ -n "$pid" ]; then
 						json_add_boolean "ok" 1
 						json_add_boolean "reloaded" 1
 						json_add_string "pid" "$pid"
 					else
+						/etc/init.d/yukika stop >/dev/null 2>&1
 						err_msg=$(logread -e yukika | tail -n 3 | tr '\n' ' ')
 						json_add_boolean "ok" 0
 						json_add_string "error" "已切换节点，但重载失败：${err_msg:-$out}"

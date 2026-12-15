@@ -33,6 +33,8 @@ cur_mem=$(uci -q get yukika.main.mem_limit)
 cur_gc=$(uci -q get yukika.main.gogc)
 [ -z "$cur_gc" ] || [ "$cur_gc" = "20" ] && uci set yukika.main.gogc='50'
 [ -z "$(uci -q get yukika.main.remote_dns_type)" ] && uci set yukika.main.remote_dns_type='tcp'
+cur_rdns=$(uci -q get yukika.main.remote_dns_server)
+[ -z "$cur_rdns" ] || [ "$cur_rdns" = "1.1.1.1" ] && uci set yukika.main.remote_dns_server='8.8.8.8'
 [ -z "$(uci -q get yukika.main.tun_stack)" ] && uci set yukika.main.tun_stack='system'
 [ -z "$(uci -q get yukika.main.auto_redirect)" ] && uci set yukika.main.auto_redirect='1'
 [ -z "$(uci -q get yukika.main.udp_mode)" ] && uci set yukika.main.udp_mode='direct'

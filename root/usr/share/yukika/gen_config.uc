@@ -408,10 +408,21 @@ let game_direct_boost = (main.game_direct_boost != '0');
 
 let local_dns = parse_host_port(main.local_dns || '223.5.5.5', 53);
 let remote_dns_type = lc(trim(main.remote_dns_type || 'tcp'));
-let remote_dns_server = trim(main.remote_dns_server || '1.1.1.1');
+let remote_dns_server = trim(main.remote_dns_server || '8.8.8.8');
 let remote_dns_path = trim(main.remote_dns_path || '/dns-query');
 if (substr(remote_dns_path, 0, 1) != '/')
 	remote_dns_path = '/' + remote_dns_path;
+
+// Safeguard: Cloudflare Workers / Pages (EdgeTunnel VLESS-WS/HTTPUpgrade) forbid outbound dial to 1.1.1.1 / 1.0.0.1
+let active_proto = lc(trim(active_node.protocol || 'hysteria2'));
+let active_net = lc(trim(active_node.network || 'tcp'));
+if (active_proto == 'vless' && (active_net == 'ws' || active_net == 'httpupgrade')) {
+	let rhost = lc(parse_host_port(remote_dns_server, 53).host);
+	if (rhost == '1.1.1.1' || rhost == '1.0.0.1' || rhost == 'cloudflare-dns.com' || rhost == 'one.one.one.one') {
+		warn('Yukika: EdgeTunnel/WS node cannot dial Cloudflare DNS (' + remote_dns_server + '); auto-falling back to 8.8.8.8\n');
+		remote_dns_server = '8.8.8.8';
+	}
+}
 
 let custom_direct_domains = clean_domain_list(rules_cfg.custom_direct_domains);
 let custom_direct_ips = split_list(rules_cfg.custom_direct_ips);

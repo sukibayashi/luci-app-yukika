@@ -111,7 +111,7 @@ apply_fw4() {
 }
 
 apply_dnsmasq() {
-	local take_over dns_port confdir conf_file
+	local take_over dns_port confdir conf_file new_conf
 	config_get_bool take_over main take_over_dnsmasq 1
 	config_get dns_port main dns_port "5353"
 	case "$dns_port" in
@@ -122,11 +122,13 @@ apply_dnsmasq() {
 		confdir=$(get_dnsmasq_confdir)
 		conf_file="${confdir}/${DNSMASQ_CONF_NAME}"
 		mkdir -p "$confdir"
-		cat > "$conf_file" <<EOF
-# Managed automatically by luci-app-yukika (removed on stop/pause)
+		new_conf="# Managed automatically by luci-app-yukika (removed on stop/pause)
 no-resolv
-server=127.0.0.1#${dns_port}
-EOF
+server=127.0.0.1#${dns_port}"
+		if [ -f "$conf_file" ] && [ "$(cat "$conf_file" 2>/dev/null)" = "$new_conf" ]; then
+			return 0
+		fi
+		printf '%s\n' "$new_conf" > "$conf_file"
 		/etc/init.d/dnsmasq restart >/dev/null 2>&1
 		log_msg info "dnsmasq redirected to 127.0.0.1#${dns_port} via ${conf_file}"
 	fi
@@ -149,16 +151,16 @@ restore_dnsmasq() {
 
 wait_process_exit() {
 	local i=0 pid
-	while [ "$i" -lt 15 ]; do
+	while [ "$i" -lt 4 ]; do
 		pid=$(get_yukika_pid)
 		[ -z "$pid" ] && return 0
-		usleep 200000 2>/dev/null || sleep 1
+		sleep 1
 		i=$((i + 1))
 	done
 	pid=$(get_yukika_pid)
 	if [ -n "$pid" ]; then
 		kill -9 "$pid" 2>/dev/null || true
-		usleep 200000 2>/dev/null || sleep 1
+		sleep 1
 	fi
 }
 
@@ -231,6 +233,7 @@ start_service() {
 	if ! "$GEN_BIN" "$CONF_FILE" 2>/tmp/yukika-gen.log; then
 		log_msg err "Failed to generate sing-box config: $(cat /tmp/yukika-gen.log)"
 		rm -f /tmp/yukika-gen.log
+		restore_dnsmasq
 		return 1
 	fi
 	chmod 600 "$CONF_FILE" 2>/dev/null || true
@@ -239,6 +242,7 @@ start_service() {
 	if ! "$PROG" check -c "$CONF_FILE" >/tmp/yukika-check.log 2>&1; then
 		log_msg err "sing-box config validation failed: $(cat /tmp/yukika-check.log)"
 		rm -f "$CONF_FILE" /tmp/yukika-check.log
+		restore_dnsmasq
 		return 1
 	fi
 	rm -f /tmp/yukika-check.log
@@ -264,10 +268,12 @@ start_service() {
 	log_msg info "Yukika launch scheduled via procd (GOMEMLIMIT=$mem_limit, GOGC=$gogc)"
 }
 
-stop_service() {
-	restore_dnsmasq
+service_stopped() {
 	wait_process_exit
 	cleanup_network
+	if [ "${YUKIKA_KEEP_DNSMASQ:-0}" != "1" ]; then
+		restore_dnsmasq
+	fi
 	log_msg info "Yukika stopped; TUN destroyed and native direct routing restored."
 }
 

@@ -560,7 +560,7 @@ return view.extend({
 
 		const headerBox = E('div', { 'class': 'cbi-section yukika-header' }, [
 			E('div', { 'class': 'yukika-header-left' }, [
-				E('h2', { 'class': 'yukika-title' }, 'Yukika v1.9.7'),
+				E('h2', { 'class': 'yukika-title' }, 'Yukika v1.9.8'),
 				E('div', { 'class': 'yukika-subtitle' },
 					T('单进程 Sing-Box 1.12 TUN + 内核级 GeoIP 零拷贝直连（支持自定义域名分流、真连接测速与局域网 1070 代理端口）',
 					  'Single-process Sing-Box 1.12 TUN + kernel-level GeoIP direct bypass (per-domain shunt routing, real-delay probe & LAN 1070 proxy)'))
@@ -1048,15 +1048,23 @@ return view.extend({
 			const nodeSelect = E('select', {
 				'class': 'cbi-input-select yukika-node-select',
 				'change': ui.createHandlerFn(self, function(ev) {
-					const targetId = ev.target.value;
+					const selEl = ev.target;
+					const targetId = selEl.value;
 					if (!targetId)
 						return;
+					selEl.disabled = true;
 					return callSwitchNode(targetId).then(function(res) {
 						if (res && res.ok) {
-							window.location.reload();
+							return callStatus().then(refreshStatus);
 						} else {
+							selEl.disabled = false;
+							selEl.value = curActive;
 							ui.addNotification(null, E('p', (res && res.error) || T('切换节点失败。', 'Failed to switch node.')), 'error');
 						}
+					}).catch(function(err) {
+						selEl.disabled = false;
+						selEl.value = curActive;
+						ui.addNotification(null, E('p', T('切换节点异常：', 'Switch error: ') + err.message), 'error');
 					});
 				})
 			});
@@ -1279,15 +1287,34 @@ return view.extend({
 				? makeBadge(T('使用中', 'Active'), '#28a745')
 				: E('button', {
 					'class': 'btn cbi-button cbi-button-action yukika-row-btn',
-					'click': ui.createHandlerFn(self, function() {
-						return saveAndCommit().then(function() {
+					'click': ui.createHandlerFn(self, function(ev) {
+						const btn = ev.currentTarget || ev.target;
+						const origTxt = btn ? btn.textContent : '';
+						if (btn) {
+							btn.disabled = true;
+							btn.textContent = T('切换中...', 'Switching...');
+						}
+						return uci.changes().then(function(changes) {
+							if (changes && Object.keys(changes).length > 0)
+								return saveAndCommit();
+						}).then(function() {
 							return callSwitchNode(section_id);
 						}).then(function(res) {
 							if (res && res.ok) {
-								window.location.reload();
+								return callStatus().then(refreshStatus);
 							} else {
+								if (btn) {
+									btn.disabled = false;
+									btn.textContent = origTxt;
+								}
 								ui.addNotification(null, E('p', (res && res.error) || T('切换失败。', 'Switch failed.')), 'error');
 							}
+						}).catch(function(err) {
+							if (btn) {
+								btn.disabled = false;
+								btn.textContent = origTxt;
+							}
+							ui.addNotification(null, E('p', T('切换异常：', 'Switch error: ') + err.message), 'error');
 						});
 					})
 				}, T('切换启用', 'Use'));
@@ -1734,8 +1761,9 @@ return view.extend({
 		o.default = 'tcp';
 
 		o = sMain.taboption('dns', form.Value, 'remote_dns_server', T('远端 DNS 服务器', 'Remote DNS Server'),
-			T('默认 1.1.1.1（也可选 8.8.8.8）。', 'Default 1.1.1.1 (or 8.8.8.8).'));
-		o.default = '1.1.1.1';
+			T('默认 8.8.8.8（全协议通用，完美兼容 Hysteria2 / Reality / EdgeTunnel；注意 Cloudflare EdgeTunnel 节点不支持反连 1.1.1.1）。',
+			  'Default 8.8.8.8 (universally compatible with Hysteria2 / Reality / EdgeTunnel; Cloudflare EdgeTunnel blocks dialing 1.1.1.1).'));
+		o.default = '8.8.8.8';
 
 		o = sMain.taboption('dns', form.Value, 'remote_dns_path', T('远端 DoH 路径', 'Remote DoH Path'));
 		o.default = '/dns-query';
