@@ -39,10 +39,22 @@ wegame.com
 anticheatexpert.com
 163.com
 126.com
+126.net
+127.net
+163yun.com
+netstatic.net
 netease.com
 mihoyo.com
 bilibili.com
 hdslb.com
+battle.net
+blizzard.com
+blz-contentstack.com
+blzddist1-a.akamaihd.net
+blzddist2-a.akamaihd.net
+bnetcmsus-a.akamaihd.net
+blizzard-api.arkoselabs.com
+client-api.arkoselabs.com
 steamcontent.com
 steamchina.com
 steamserver.net
@@ -73,6 +85,7 @@ eastmoney.com
 live2d.com
 apple.com
 microsoft.com
+windowsupdate.com
 dyndns.com
 location.services.mozilla.com
 dns.alidns.com
@@ -87,5 +100,7 @@ dot.pub'
 1.12.12.12
 120.53.53.53
 180.184.1.1
-180.184.2.2'
+180.184.2.2
+223.252.234.0/24
+137.221.64.0/24'
 	option custom_proxy_domains 'googleapis.cn'
